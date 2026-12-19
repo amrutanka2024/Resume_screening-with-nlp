@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Screener</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .section-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1rem; margin-top: 0.5rem; }
+        .section-card { padding: 1rem; border-radius: 0.75rem; border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 0.5rem; text-align: center; }
+        .section-name { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+        .section-status { font-size: 1.1rem; font-weight: 600; }
+    </style>
+</head>
+
+<body>
+    <!-- Soft gradient background shapes -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <main class="container">
+        <header class="fade-in">
+            <h1>✨ Intelligent Resume Screener</h1>
+            <p>Analyze candidate potential instantly using AI</p>
+        </header>
+
+        <form id="analyze-form" class="glass-card fade-in">
+            <div class="inputs-grid">
+                <div class="input-group">
+                    <label for="pdf-upload">📄 Upload Resume (PDF)</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="pdf-upload" accept=".pdf" required>
+                        <div class="upload-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <div id="upload-label" class="upload-label">Click to select or drag PDF here</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="jd-input">🎯 Job Description</label>
+                    <textarea id="jd-input" placeholder="Paste the job requirements and description here..."
+                        required></textarea>
+                </div>
+            </div>
+
+            <div class="action-container">
+                <button type="submit" id="analyze-btn" class="primary-btn ripple">
+                    <svg class="spinner hidden" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                    </svg>
+                    <span class="btn-text">Analyze Resume</span>
+                </button>
+            </div>
+        </form>
+
+        <section id="results-section" class="results-container hidden">
+            <!-- Top level Highlights -->
+            <div class="top-highlights">
+                <div class="glass-card highlight-card slide-up" style="animation-delay: 0.1s;">
+                    <div class="card-header">
+                        <h2 style="text-align: center;">📊 ATS Score</h2>
+                    </div>
+                    <div class="gauge-container" style="position: relative; width: 120px; height: 120px; margin: 0 auto 1.5rem;">
+                        <svg viewBox="0 0 100 100" style="transform: rotate(-90deg); width: 100%; height: 100%;">
+                            <circle cx="50" cy="50" r="40" style="fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 8;"></circle>
+                            <circle id="score-gauge" cx="50" cy="50" r="40" style="fill: none; stroke: var(--text-muted); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 251.2; stroke-dashoffset: 251.2; transition: stroke-dashoffset 1.5s ease-out, stroke 0.5s;"></circle>
+                        </svg>
+                        <div id="score-text" class="score-value" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">0%</div>
+                    </div>
+                    <div class="score-bottom" style="justify-content: center;">
+                        <span id="score-label" class="score-label badge">Analyzing</span>
+                    </div>
+                </div>
+
+                <div class="glass-card highlight-card slide-up" style="animation-delay: 0.2s;">
+                    <div class="card-header">
+                        <h2>🤖 AI Prediction</h2>
+                    </div>
+                    <div class="prediction-info">
+                        <div class="info-row">
+                            <span class="label">Predicted Role</span>
+                            <span id="predicted-role" class="val badge-cyan">-</span>
+                        </div>
+                        <div class="info-row mt-2">
+                            <span class="label">AI Confidence</span>
+                            <span id="confidence-score" class="val font-bold live-scan-pulse">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Analysis -->
+            <div class="glass-card result-section section-analysis slide-up" style="animation-delay: 0.25s;">
+                <h2>📋 Section Analysis</h2>
+                <div id="section-analysis-grid" class="section-grid"></div>
+            </div>
+
+            <!-- Skills & Content -->
+            <div class="glass-card result-section skills-gap slide-up" style="animation-delay: 0.3s;">
+                <h2>⚠️ Missing Skills</h2>
+                <div id="missing-skills-list" class="skills-list"></div>
+            </div>
+
+            <div class="glass-card result-section suggestions slide-up" style="animation-delay: 0.4s;">
+                <h2>💡 Actionable Suggestions</h2>
+                <ul id="suggestions-list" class="bullets-list"></ul>
+            </div>
+
+            <div class="glass-card result-section summary slide-up" style="animation-delay: 0.5s;">
+                <h2>📝 Summary</h2>
+                <p id="summary-text">-</p>
+            </div>
+
+            <div class="glass-card result-section jobs-section slide-up" style="animation-delay: 0.6s;">
+                <h2>💼 Recommended Jobs</h2>
+                <div id="recommended-path" class="path-cards"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Global Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner-large"></div>
+        <p>Our AI is analyzing the profile...</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
